@@ -18,3 +18,79 @@
         .level + .level { border-top: 1px solid #edf1f3; }
         .level-label { flex: 1; font-weight: 600; }
         .level-range { white-space: nowrap; }
+
+        .app-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 200px;
+    flex-shrink: 0;
+    padding: 32px 20px;
+    background: #ffffff;
+    border-right: 1px solid #d6e0e5;
+}
+
+.sidebar-brand {
+    margin: 0 0 36px;
+    font-size: 1.5rem;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar nav a {
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: #183142;
+    text-decoration: none;
+}
+
+.sidebar nav a:hover {
+    background: #edf2f5;
+}
+
+.main-content {
+    width: 100%;
+}
+
+   .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.dashboard-grid .levels {
+    margin-top: 0;
+}
+
+@media (max-width: 700px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 16px 20px;
+        border-right: 0;
+        border-bottom: 1px solid #d6e0e5;
+    }
+
+    .sidebar-brand {
+        margin-bottom: 12px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}

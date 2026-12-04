@@ -8,6 +8,7 @@
         <h1>DustLab</h1>
         <p class="subtitle">Indoor air quality · Monitoring Mode</p>
     </header>
+    <div class="dashboard-grid">
     {% if measurement %}
     {% set pm25 = measurement.pm25 %}
     {% if pm25 <= 5 %}{% set status, color = 'Good', '#2fa878' %}
@@ -28,8 +29,8 @@
     <p class="notice">No measurements available.</p>
     {% endif %}
     <section class="levels" aria-labelledby="levels-heading">
-        <h2 id="levels-heading">PM2.5 levels</h2>
         <div class="level-list">
+            <h2 id="levels-heading">PM2.5 levels</h2>
             <div class="level"><span class="dot" style="--color: #2fa878" aria-hidden="true"></span><span class="level-label">Good</span><span class="level-range">0–5 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #9aad24" aria-hidden="true"></span><span class="level-label">Fair</span><span class="level-range">&gt;5–15 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #e6a825" aria-hidden="true"></span><span class="level-label">Moderate</span><span class="level-range">&gt;15–50 µg/m³</span></div>
@@ -38,5 +39,6 @@
             <div class="level"><span class="dot" style="--color: #99384b" aria-hidden="true"></span><span class="level-label">Extremely poor</span><span class="level-range">&gt;140 µg/m³</span></div>
         </div>
     </section>
+        </div>
 
 {% endblock %}

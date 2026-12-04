@@ -16,9 +16,21 @@
 >
 </head>
 <body>
-    <main class="container py-4">
-        {% block content %}{% endblock %}
-    </main>
+   <div class="app-layout">
+        <aside class="sidebar">
+            <h1 class="sidebar-brand">DustLab</h1>
+
+            <nav aria-label="Main navigation">
+                <a href="/">Dashboard</a>
+                <a href="#">History</a>
+                <a href="#">Settings</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 
     {% block scripts %}{% endblock %}
 </body>
