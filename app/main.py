@@ -11,11 +11,13 @@ from fastapi.staticfiles import StaticFiles
 from app.database import Base, engine, get_db
 from app.models import Measurement
 from app.schemas import MeasurementResponse
+from app.routers import readings
 
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="DustLab")
+app.include_router(readings.router)
 app.mount(
     "/static",
     StaticFiles(directory=str(Path(__file__).parent / "static")),
@@ -68,4 +70,17 @@ def dashboard(
         request=request,
         name="pages/dashboard.html",
         context={"measurement": measurement},
+    )
+
+@app.get("/history", response_class=HTMLResponse)
+def history(
+    request: Request,
+    db: Annotated[Session, Depends(get_db)],
+):
+    measurements = readings.measurement_history(db)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/history.html",
+        context={"measurements": measurements},
     )
