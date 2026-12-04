@@ -6,6 +6,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from fastapi.staticfiles import StaticFiles
 
 from app.database import Base, engine, get_db
 from app.models import Measurement
@@ -15,6 +16,11 @@ from app.schemas import MeasurementResponse
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="DustLab")
+app.mount(
+    "/static",
+    StaticFiles(directory=str(Path(__file__).parent / "static")),
+    name="static",
+)
 
 templates = Jinja2Templates(
     directory=str(Path(__file__).parent / "templates")
@@ -60,6 +66,6 @@ def dashboard(
 
     return templates.TemplateResponse(
         request=request,
-        name="dashboard.html",
+        name="pages/dashboard.html",
         context={"measurement": measurement},
     )
