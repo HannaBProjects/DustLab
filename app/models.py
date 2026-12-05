@@ -56,3 +56,17 @@ class User(Base):
         String(255),
         nullable=False,
     )
+
+class AlertSettings(Base):
+    __tablename__ = "alert_settings"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    threshold: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=15.0,
+    )

@@ -27,7 +27,10 @@
     History
 </a>
 
-<a href="#">Settings</a>
+<a href="/settings"
+   class="{% if request.url.path == '/settings' %}bg-secondary-subtle fw-semibold{% endif %}">
+    Settings
+</a>
                 {% if user %}
 <div class="border-top mt-3 pt-3 px-2">
     <p class="text-secondary small mb-2">

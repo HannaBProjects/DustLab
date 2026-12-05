@@ -13,7 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.database import Base, engine, get_db
 from app.models import Measurement, User
 from app.schemas import MeasurementResponse
-from app.routers import readings, users
+from app.routers import readings, settings, users
 
 
 Base.metadata.create_all(bind=engine)
@@ -28,6 +28,7 @@ app.add_middleware(
 )
 app.include_router(readings.router)
 app.include_router(users.router)
+app.include_router(settings.router)
 app.mount(
     "/static",
     StaticFiles(directory=str(Path(__file__).parent / "static")),
