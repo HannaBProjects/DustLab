@@ -3,6 +3,8 @@ services:
     build: .
     image: dustlab-fastapi
     restart: unless-stopped
+    env_file:
+      - /home/ubuntu/dustlab-web.env
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

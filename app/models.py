@@ -37,3 +37,36 @@ class Measurement(Base):
         String(20),
         nullable=False,
     )
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    username: Mapped[str] = mapped_column(
+        String(100),
+        unique=True,
+        nullable=False,
+    )
+
+    password_hash: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+class AlertSettings(Base):
+    __tablename__ = "alert_settings"
+
+    id: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True,
+    )
+
+    threshold: Mapped[float] = mapped_column(
+        Float,
+        nullable=False,
+        default=15.0,
+    )

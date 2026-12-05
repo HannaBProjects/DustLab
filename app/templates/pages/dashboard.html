@@ -1,38 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DustLab — Monitoring</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; background: #f3f6f8; color: #183142; font-family: system-ui, sans-serif; }
-        main { max-width: 960px; margin: 64px auto; padding: 0 24px; }
-        h1 { margin-bottom: 8px; font-size: 2.5rem; }
-        .subtitle { color: #526675; }
-        .notice { margin: 28px 0; padding: 18px; background: #fff3d6; border: 1px solid #b78625; border-radius: 10px; }
-        .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-        article { padding: 24px; background: white; border: 1px solid #d6e0e5; border-radius: 12px; }
-        h2 { margin: 0; font-size: 1rem; }
-        .value { margin: 16px 0 0; font-size: 2.5rem; font-weight: 650; }
-        .unit { font-size: 1rem; font-weight: normal; color: #526675; }
-        .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 650; }
-        .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--color); flex: none; }
-        .levels { margin-top: 32px; }
-        .levels h2 { margin-bottom: 14px; font-size: 1.2rem; }
-        .level-list { padding: 8px 20px; background: white; border: 1px solid #d6e0e5; border-radius: 12px; }
-        .level { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-        .level + .level { border-top: 1px solid #edf1f3; }
-        .level-label { flex: 1; font-weight: 600; }
-        .level-range { white-space: nowrap; }
-    </style>
-</head>
-<body>
-<main>
-    <header>
+{% extends "layouts/layout.html" %}
+
+{% block title %}DustLab — Monitoring{% endblock %}
+
+{% block content %}
+
+<header>
         <h1>DustLab</h1>
         <p class="subtitle">Indoor air quality · Monitoring Mode</p>
     </header>
+    <div class="dashboard-grid">
     {% if measurement %}
     {% set pm25 = measurement.pm25 %}
     {% if pm25 <= 5 %}{% set status, color = 'Good', '#2fa878' %}
@@ -53,8 +29,8 @@
     <p class="notice">No measurements available.</p>
     {% endif %}
     <section class="levels" aria-labelledby="levels-heading">
-        <h2 id="levels-heading">PM2.5 levels</h2>
         <div class="level-list">
+            <h2 id="levels-heading">PM2.5 levels</h2>
             <div class="level"><span class="dot" style="--color: #2fa878" aria-hidden="true"></span><span class="level-label">Good</span><span class="level-range">0–5 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #9aad24" aria-hidden="true"></span><span class="level-label">Fair</span><span class="level-range">&gt;5–15 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #e6a825" aria-hidden="true"></span><span class="level-label">Moderate</span><span class="level-range">&gt;15–50 µg/m³</span></div>
@@ -63,6 +39,6 @@
             <div class="level"><span class="dot" style="--color: #99384b" aria-hidden="true"></span><span class="level-label">Extremely poor</span><span class="level-range">&gt;140 µg/m³</span></div>
         </div>
     </section>
-</main>
-</body>
-</html>
+        </div>
+
+{% endblock %}

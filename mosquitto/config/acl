@@ -1,5 +1,7 @@
 user dustlab
 topic read dustlab/pm25
+topic write dustlab/settings/threshold
 
 user dustlab_pi
 topic write dustlab/pm25
+topic read dustlab/settings/threshold

@@ -1,0 +1,35 @@
+{% extends "layouts/layout.html" %}
+
+{% block title %}DustLab — History{% endblock %}
+
+{% block content %}
+<header>
+    <h1>Measurement history</h1>
+    <p class="subtitle">The latest PM2.5 measurements</p>
+</header>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Date and time (UTC)</th>
+                <th scope="col">PM2.5 (µg/m³)</th>
+                <th scope="col">Source</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for measurement in measurements %}
+            <tr>
+                <td>{{ measurement.measured_at }}</td>
+                <td>{{ measurement.pm25 }}</td>
+                <td>{{ measurement.source }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3">No measurements available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
