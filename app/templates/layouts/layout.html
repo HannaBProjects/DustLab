@@ -17,16 +17,30 @@
             <h1 class="sidebar-brand">DustLab</h1>
 
             <nav aria-label="Main navigation">
-                <a href="/">Dashboard</a>
-                <a href="/history">History</a>
-                <a href="#">Settings</a>
-                {% if user %}
-                <p class="signed-in-user">Signed in as {{ user.username }}</p>
+                <a href="/"
+   class="{% if request.url.path == '/' %}bg-secondary-subtle fw-semibold{% endif %}">
+    Dashboard
+</a>
 
-                <form action="/users/logout" method="post">
-                    <button type="submit" class="logout-button">Sign out</button>
-                </form>
-                {% endif %}
+<a href="/history"
+   class="{% if request.url.path == '/history' %}bg-secondary-subtle fw-semibold{% endif %}">
+    History
+</a>
+
+<a href="#">Settings</a>
+                {% if user %}
+<div class="border-top mt-3 pt-3 px-2">
+    <p class="text-secondary small mb-2">
+        Signed in as <strong>{{ user.username }}</strong>
+    </p>
+
+    <form action="/users/logout" method="post">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">
+            Sign out
+        </button>
+    </form>
+</div>
+{% endif %}
             </nav>
         </aside>
 

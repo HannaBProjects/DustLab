@@ -94,24 +94,3 @@
         grid-template-columns: 1fr;
     }
 }
-
-.logout-button {
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #183142;
-    cursor: pointer;
-}
-
-.logout-button:hover {
-    background: #edf2f5;
-}
-.signed-in-user {
-    margin: 20px 0 0;
-    padding: 16px 12px 0;
-    border-top: 1px solid #d6e0e5;
-    color: #526675;
-    font-size: 0.9rem;
-    overflow-wrap: anywhere;
-}
