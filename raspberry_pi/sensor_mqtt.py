@@ -18,6 +18,7 @@ BAUD_RATE = 9600
 MQTT_BROKER = "dustlab.online"
 MQTT_PORT = 8883
 MQTT_TOPIC = "dustlab/pm25"
+MQTT_SETTINGS_TOPIC = "dustlab/settings/threshold"
 MQTT_USERNAME = "dustlab_pi"
 
 SEND_INTERVAL = 30
@@ -26,8 +27,40 @@ SEND_INTERVAL = 30
 def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code == 0:
         print("Connected to MQTT broker")
+        client.subscribe(MQTT_SETTINGS_TOPIC, qos=1)
     else:
         print(f"MQTT connection failed: {reason_code}")
+
+def apply_threshold(alert, alert_event, value):
+    try:
+        alert.set_threshold(value)
+    except ValueError:
+        print("Invalid alert threshold")
+        return
+
+    if not alert.active:
+        alert_event.clear()
+
+    print(f"Alert threshold updated: {alert.threshold} µg/m³")
+
+
+def on_message(client, userdata, message):
+    if message.topic != MQTT_SETTINGS_TOPIC:
+        return
+
+    try:
+        data = json.loads(message.payload.decode("utf-8"))
+        value = data["threshold"]
+    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError):
+        print("Invalid settings message")
+        return
+
+    userdata["loop"].call_soon_threadsafe(
+        apply_threshold,
+        userdata["alert"],
+        userdata["alert_event"],
+        value,
+    )
 
 async def buzzer_worker(buzzer, alert_event):
     try:
@@ -96,7 +129,14 @@ async def main():
         mqtt.CallbackAPIVersion.VERSION2
     )
 
+    client.user_data_set({
+        "loop": asyncio.get_running_loop(),
+        "alert": alert,
+        "alert_event": alert_event,
+    })
+    
     client.on_connect = on_connect
+    client.on_message = on_message
     client.username_pw_set(MQTT_USERNAME, password)
     client.tls_set()
 
