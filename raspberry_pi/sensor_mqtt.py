@@ -32,6 +32,8 @@ def on_connect(client, userdata, flags, reason_code, properties):
         print(f"MQTT connection failed: {reason_code}")
 
 def apply_threshold(alert, alert_event, value):
+    previous_threshold = alert.threshold
+
     try:
         alert.set_threshold(value)
     except ValueError:
@@ -41,8 +43,8 @@ def apply_threshold(alert, alert_event, value):
     if not alert.active:
         alert_event.clear()
 
-    print(f"Alert threshold updated: {alert.threshold} µg/m³")
-
+    if alert.threshold != previous_threshold:
+        print(f"Alert threshold updated: {alert.threshold} µg/m³")
 
 def on_message(client, userdata, message):
     if message.topic != MQTT_SETTINGS_TOPIC:
@@ -134,7 +136,7 @@ async def main():
         "alert": alert,
         "alert_event": alert_event,
     })
-    
+
     client.on_connect = on_connect
     client.on_message = on_message
     client.username_pw_set(MQTT_USERNAME, password)
