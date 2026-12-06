@@ -22,7 +22,7 @@ MQTT_TOPIC = "dustlab/pm25"
 MQTT_SETTINGS_TOPIC = "dustlab/settings/threshold"
 MQTT_USERNAME = "dustlab_pi"
 
-SEND_INTERVAL = 30
+SEND_INTERVAL = 5
 LED_PIN = 18
 BUZZER_PIN = 17
 
@@ -94,7 +94,7 @@ async def monitor_sensor_timeout(alert, alert_event):
 
         await asyncio.sleep(1)
 
-async def publish_pm25(client, pm25):
+async def publish_pm25(client, pm25, alert):
     if not client.is_connected():
         print("MQTT is disconnected; reading was not sent")
         return
@@ -102,6 +102,8 @@ async def publish_pm25(client, pm25):
     message = json.dumps({
         "pm25": pm25,
         "source": "sensor",
+        "alert_active": alert.active,
+        "alert_threshold": alert.threshold,
     })
 
     result = client.publish(
@@ -179,9 +181,11 @@ async def main():
                     else:
                         alert_event.clear()
 
-                    await publish_pm25(client, pm25)
+                    await publish_pm25(client, pm25, alert)
 
                     await asyncio.sleep(SEND_INTERVAL)
+                    # Discard frames accumulated during the send interval.
+                    sensor.reset_input_buffer()
 
     except KeyboardInterrupt:
         print("\nStopping sensor program")

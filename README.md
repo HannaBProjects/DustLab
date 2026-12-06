@@ -25,9 +25,8 @@ The system is intended for educational monitoring, not medical diagnosis.
 
 - Reconnect the PMS7003 and recheck the complete sensor-to-dashboard flow
   after the recent deployment and disk migration.
-- Complete and test the physical LED and buzzer response. The device code
-  contains threshold and delay logic, but the hardware response is not yet
-  verified. The configured delay is 120 seconds.
+- Recheck the physical LED and buzzer together with the dashboard alert after
+  deploying the latest changes. The configured alert delay is 30 seconds.
 - The pre-migration snapshot and original AWS disk are unencrypted and are
   retained for recovery; their protection or removal still needs review.
 - Historical graphs, manual action logging, and Experiment Mode are not

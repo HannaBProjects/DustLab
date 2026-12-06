@@ -8,26 +8,26 @@
         <h1>DustLab</h1>
         <p class="subtitle">Indoor air quality · Monitoring Mode</p>
     </header>
+    <div id="alert-status" class="alert alert-secondary" role="status" aria-live="polite">
+        Waiting for device alert status.
+    </div>
     <div class="dashboard-grid">
-    {% if measurement %}
-    {% set pm25 = measurement.pm25 %}
+    {% set pm25 = measurement.pm25 if measurement else 0 %}
     {% if pm25 <= 5 %}{% set status, color = 'Good', '#2fa878' %}
     {% elif pm25 <= 15 %}{% set status, color = 'Fair', '#9aad24' %}
     {% elif pm25 <= 50 %}{% set status, color = 'Moderate', '#e6a825' %}
     {% elif pm25 <= 90 %}{% set status, color = 'Poor', '#e76f51' %}
     {% elif pm25 <= 140 %}{% set status, color = 'Very poor', '#a653c1' %}
     {% else %}{% set status, color = 'Extremely poor', '#99384b' %}{% endif %}
-    <section class="readings" aria-label="Latest stored particle concentration">
+    <section id="latest-reading" class="readings {% if not measurement %}d-none{% endif %}" aria-label="Latest stored particle concentration">
         <article>
             <h2>PM2.5</h2>
-            <p class="value">{{ measurement.pm25 }} <span class="unit">µg/m³</span></p>
-            <p class="status"><span class="dot" style="--color: {{ color }}" aria-hidden="true"></span>{{ status }}</p>
-            <p>Measured at (UTC): <time datetime="{{ measurement.measured_at }}">{{ measurement.measured_at }}</time></p>
+            <p class="value"><span id="pm25-value">{{ measurement.pm25 if measurement else '' }}</span> <span class="unit">µg/m³</span></p>
+            <p class="status"><span id="pm25-dot" class="dot" style="--color: {{ color }}" aria-hidden="true"></span><span id="pm25-level">{{ status }}</span></p>
+            <p>Measured at (UTC): <time id="measured-at">{{ measurement.measured_at if measurement else '' }}</time></p>
         </article>
     </section>
-    {% else %}
-    <p class="notice">No measurements available.</p>
-    {% endif %}
+    <p id="no-readings" class="notice" {% if measurement %}hidden{% endif %}>No measurements available.</p>
     <section class="levels" aria-labelledby="levels-heading">
         <div class="level-list">
             <h2 id="levels-heading">PM2.5 levels</h2>
@@ -41,4 +41,8 @@
     </section>
         </div>
 
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='js/dashboard.js').path }}" defer></script>
 {% endblock %}

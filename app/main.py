@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated
 
@@ -11,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.database import Base, engine, get_db
-from app.models import Measurement, User
+from app.models import DeviceAlertStatus, Measurement, User
 from app.schemas import MeasurementResponse
 from app.routers import readings, settings, users
 
@@ -69,6 +70,18 @@ def latest_measurement(
         )
 
     return measurement
+
+
+@app.get("/api/dashboard", dependencies=[Depends(users.require_user)])
+def dashboard_data(db: Annotated[Session, Depends(get_db)]):
+    measurement = get_latest_measurement(db)
+    status = db.get(DeviceAlertStatus, 1)
+    now = datetime.now(UTC).replace(tzinfo=None)
+    is_fresh = status is not None and timedelta(0) <= now - status.updated_at <= timedelta(seconds=30)
+    return {
+        "measurement": MeasurementResponse.model_validate(measurement).model_dump(mode="json") if measurement else None,
+        "alert": {"active": status.active, "threshold": status.threshold} if is_fresh else None,
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
