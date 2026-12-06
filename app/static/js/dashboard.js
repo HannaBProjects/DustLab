@@ -43,6 +43,8 @@ async function refreshDashboard() {
                 displayAlert("Device alert status unavailable. Check the sensor connection.", "secondary");
             } else if (data.alert.active) {
                 displayAlert(`PM2.5 alert: the device reports a sustained reading above ${data.alert.threshold} µg/m³.`, "danger");
+            } else if (data.measurement?.source === "sensor" && data.measurement.pm25 > data.alert.threshold) {
+                displayAlert("Threshold exceeded — waiting to confirm alert.", "warning");
             } else {
                 displayAlert(`No active alert. Device threshold: ${data.alert.threshold} µg/m³.`, "success");
             }
