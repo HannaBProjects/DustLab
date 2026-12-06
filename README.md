@@ -1,57 +1,57 @@
-
 # DustLab
 
-### Smart Indoor Air Quality Monitoring & Experiment Analysis
+DustLab is an indoor air-quality monitoring project. A Raspberry Pi reads
+PM2.5 from a PMS7003 sensor and sends measurements to a cloud application.
+The system is intended for educational monitoring, not medical diagnosis.
 
-DustLab is an IoT project that monitors indoor air quality and analyses how everyday activities affect airborne particle concentrations.
+- **Website:** [dustlab.online](https://dustlab.online)
+- **Repository:** [HannaBProjects/DustLab](https://github.com/HannaBProjects/DustLab)
 
-The project focuses on helping people with household dust allergies and sensitivities better understand their indoor environment and compare methods of reducing airborne particles.
+## Current functionality
 
-The system uses **Raspberry Pi 5**, environmental sensors, a web application, and an **SQLite database**.
+- A FastAPI dashboard shows the latest stored PM2.5 measurement, its time,
+  and an air-quality level. History shows up to 100 recent readings.
+- Users sign in to access the dashboard and measurement endpoints.
+- A Raspberry Pi publishes sensor readings through an authenticated MQTT
+  connection using TLS. Eclipse Mosquitto runs on AWS EC2.
+- An MQTT subscriber validates measurements and stores them in SQLite.
+- An authenticated user can save a PM2.5 alert threshold in Settings. The
+  threshold is published through MQTT and has been observed on the Pi.
+- Docker Compose runs FastAPI, Mosquitto, and the MQTT subscriber on AWS.
+  Nginx serves the application over HTTPS, and the active AWS EBS root
+  volume is encrypted at rest.
 
-## Key Features
+## Current limitations and next steps
 
-- **Continuous Monitoring** — Collect and store indoor air-quality measurements, even when the dashboard is closed.
-- **Web Dashboard** — Display current readings and historical graphs.
-- **Air Quality Alerts** — Notify users of sustained increases in PM2.5 concentrations.
-- **Manual Action Logging** — Record one action at a time, such as opening a window or turning on an air purifier, and display its timestamp alongside measurements.
-- **Database Integration** — Store measurements, user actions, and alert records in SQLite.
-
-## Scope Revision
-
-The original DustLab concept included Monitoring Mode and Experiment Mode.
-Following lecturer feedback, this submission will focus on Monitoring Mode.
-
-Experiment Mode, including structured experiment stages, automated summaries,
-and comparisons, is deferred as a potential future enhancement.
-The original concept is retained in the project documentation.
+- Reconnect the PMS7003 and recheck the complete sensor-to-dashboard flow
+  after the recent deployment and disk migration.
+- Complete and test the physical LED and buzzer response. The device code
+  contains threshold and delay logic, but the hardware response is not yet
+  verified. The configured delay is 120 seconds.
+- The pre-migration snapshot and original AWS disk are unencrypted and are
+  retained for recovery; their protection or removal still needs review.
+- Historical graphs, manual action logging, and Experiment Mode are not
+  implemented in the current Monitoring Mode prototype.
+- The sensor measures airborne particles; it cannot identify particular
+  allergens or provide medical advice.
 
 ## Technologies
 
-**Hardware:** Raspberry Pi 5 · SCD41 · PMS7003
+**Hardware:** Raspberry Pi 5 and PMS7003 particulate sensor.
 
-**Software:** Python · FastAPI · SQLite · HTML · CSS · JavaScript
+**Software:** Python, FastAPI, SQLite, Eclipse Mosquitto, MQTT, Docker Compose,
+Nginx, HTML, CSS, Bootstrap, and AWS EC2.
 
 ## Documentation
 
-| Section | Description |
+| Document | Contents |
 |---|---|
-| [Project Overview](docs/project-overview.md) | Problem statement, target users, aims and objectives |
-| [Hardware](docs/hardware.md) | Components, sensors and wiring diagrams |
-| [System Architecture](docs/system-architecture.md) | Software structure, data flow and database design |
-| [Operating Modes & Use Cases](docs/operating-modes.md) | Monitoring Mode and the deferred Experiment Mode concept |
-| [Experiments & Data Analysis](docs/experiments.md) | Original experiment methodology proposed for future development |
+| [Local setup](RUNNING.md) | Running the web application locally |
+| [System architecture](docs/system-architecture.md) | Architecture, data flow, and security |
+| [Hardware](docs/hardware.md) | Components and proposed wiring |
+| [Project overview](docs/project-overview.md) | Problem, aims, and proposed scope |
+| [Operating modes](docs/operating-modes.md) | Monitoring Mode and future concepts |
+| [Experiments and analysis](docs/experiments.md) | Original future experiment concept |
 
-## Project Status: Design & Documentation
-
-The project concept, proposed hardware wiring, system architecture, operating modes, and experiment methodology have been documented.
-
-Physical assembly, software implementation, AWS deployment, and testing are planned as the next stages.
-
-## Limitations
-
-DustLab measures airborne particles but does not directly identify specific allergens.
-
-The system is intended for environmental monitoring and educational research, not medical diagnosis or treatment.
-
-
+Some design documents describe proposed features and hardware, rather than
+the implementation currently available. Experiment Mode is deferred.
