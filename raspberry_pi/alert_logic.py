@@ -1,7 +1,7 @@
 import math
 
 class AlertLogic:
-    def __init__(self, threshold=15.0, delay_seconds=120):
+    def __init__(self, threshold=15.0, delay_seconds=30):
         self.threshold = threshold
         self.delay_seconds = delay_seconds
 

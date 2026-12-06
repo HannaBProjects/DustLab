@@ -37,22 +37,40 @@ Sensor data collection and storage will continue while the dashboard
 is closed. Physical actions, such as opening a window or switching
 on an air purifier, will be performed manually by the user.
 
-## Planned Security Measures
+## Security: current implementation
 
-- **User access:** users will sign in before accessing the dashboard
-  or protected data endpoints. Passwords will be stored as secure
-  hashes rather than plain text.
-- **Web traffic:** the application will use HTTPS through a custom domain.
-- **MQTT communication:** connections will use TLS and authentication.
-  Topic permissions will restrict each client to the required
-  publish and subscribe operations.
-- **Database access:** the SQLite file will be accessible only to
-  authorised server processes and administrators. It will not be
-  publicly served or committed to Git.
-- **Data at rest:** the AWS storage volume containing the database
-  and any backups will use encryption at rest.
-- **Device and server access:** administrative access will be restricted,
-  default credentials will be replaced, and software will be kept updated.
-- **Secrets:** passwords and other credentials will be stored outside
-  the source code and excluded from version control.
+- **Data at rest:** on 6 December 2026, the EC2 root EBS volume containing
+  `~/DustLab/data` was replaced with an encrypted volume. The AWS console
+  showed `Encrypted` and the AWS-managed KMS key `aws/ebs`. This protects
+  the SQLite database and other files on that volume at the storage level;
+  it does not replace account and file access controls.
+- **Web traffic:** the browser connects to `https://dustlab.online` using
+  HTTPS. Nginx terminates TLS and forwards requests to FastAPI on the EC2
+  host through the loopback interface.
+- **Application access:** the dashboard and history require sign-in, and
+  measurement API endpoints require an authenticated session. Passwords
+  are stored as hashes. The session signing secret is kept in a server-side
+  environment file outside the repository.
+- **MQTT communication:** the Raspberry Pi connects to Mosquitto over TLS
+  on port 8883 using its own credentials. Mosquitto topic permissions allow
+  the Pi to publish measurements and read the alert threshold. Internal
+  communication between the subscriber and Mosquitto uses port 1883 on the
+  Docker network; the host's port 1883 is bound to loopback.
+- **Database access:** FastAPI and the MQTT subscriber share the SQLite
+  database through the application data directory. The database is not
+  exposed as a network database service.
+
+## Security checks and limitations
+
+- The pre-migration EBS snapshot and original root volume were retained for
+  recovery and are **not encrypted**. Keep access restricted; after recovery
+  and backup needs have been reviewed, decide how to protect or remove them.
+  Encryption of the new root volume does not retroactively encrypt old copies.
+- Additional exports or backups need their own encryption and access controls.
+- Verify access to all relevant endpoints and review server, device, file,
+  AWS account and SSH permissions before submission. The data-at-rest check
+  above applies to the AWS volume, not automatically to the Raspberry Pi.
+- A threshold change was observed on the Raspberry Pi over MQTT. The complete
+  sensor-to-dashboard flow and physical LED/buzzer response still need to be
+  rechecked after the hardware is connected.
 

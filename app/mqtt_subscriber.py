@@ -2,11 +2,12 @@ import time
 import json
 import math
 import os
+from datetime import UTC, datetime
 
 import paho.mqtt.client as mqtt
 
 from app.database import Base, SessionLocal, engine
-from app.models import AlertSettings, Measurement
+from app.models import AlertSettings, DeviceAlertStatus, Measurement
 
 
 TOPIC = "dustlab/pm25"
@@ -38,12 +39,30 @@ def on_message(client, userdata, message):
         if not math.isfinite(pm25) or pm25 < 0:
             raise ValueError("Invalid PM2.5 value")
 
+        alert_active = data.get("alert_active")
+        alert_threshold = data.get("alert_threshold")
+        if alert_active is not None or alert_threshold is not None:
+            if source != "sensor" or type(alert_active) is not bool:
+                raise ValueError("Invalid alert status")
+            if isinstance(alert_threshold, bool) or not isinstance(alert_threshold, (int, float)):
+                raise ValueError("Invalid alert threshold")
+            if not math.isfinite(alert_threshold) or alert_threshold < 0:
+                raise ValueError("Invalid alert threshold")
+
     except (ValueError, TypeError, KeyError) as error:
         print(f"Ignored message: {error}", flush=True)
         return
 
     with SessionLocal() as db:
         db.add(Measurement(pm25=pm25, source=source))
+        if alert_active is not None:
+            status = db.get(DeviceAlertStatus, 1)
+            if status is None:
+                status = DeviceAlertStatus(id=1)
+                db.add(status)
+            status.active = alert_active
+            status.threshold = alert_threshold
+            status.updated_at = datetime.now(UTC).replace(tzinfo=None)
         db.commit()
 
     print(f"Saved MQTT PM2.5: {pm25}", flush=True)

@@ -1,34 +1,52 @@
-# Run the local prototype
+# Run the web application locally
 
-Run these commands in PowerShell from the project folder (Python 3.10+):
+Run the following commands in PowerShell from the project folder. Python 3.10
+or later is required. If the virtual environment already exists, skip its
+creation.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1
 ```
 
-Open http://127.0.0.1:8000 in your browser. Press Ctrl+C in the terminal to stop.
-Activation of the virtual environment is not required with these commands.
+Create a local user if you do not already have one:
 
-The dashboard reads the latest PM2.5 measurement from SQLite. Initially it
-shows "No measurements available". In another terminal, insert a test reading:
+```powershell
+.\.venv\Scripts\python.exe -m app.create_user
+```
+
+Enter a username and password when prompted. The password will not appear
+on screen as you type.
+
+Set a session secret and allow the session cookie over HTTP for this local
+development session, then start the server:
+
+```powershell
+$env:DUSTLAB_SESSION_SECRET = & .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:DUSTLAB_HTTPS_ONLY = "0"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000 and sign in. Press Ctrl+C in the terminal to stop
+the server. The environment settings apply only to the current PowerShell
+session; generating a new secret invalidates previous login sessions. Use a
+stable secret and HTTPS in deployment.
+
+The dashboard displays the latest reading from the local SQLite database. To
+add a simulated reading without a sensor, open another PowerShell terminal in
+the project folder and run:
 
 ```powershell
 .\.venv\Scripts\python.exe -m app.add_sample 12.0
 ```
 
-Refresh the page to see the saved value, its UTC timestamp, and its simulated
-source. Each command inserts one new record; page visits never create records.
-Data persists in `data/dustlab_orm.sqlite3`, which is excluded from Git.
+Refresh the dashboard to see the reading. Each command adds one record to
+`data/dustlab_orm.sqlite3`; this local database is excluded from Git.
 
-`GET /api/measurements/latest` returns the latest measurement as JSON, or HTTP
-404 when the database is empty. Interactive API documentation is at `/docs`.
+After signing in, the latest reading and history are also available at
+`/api/measurements/latest` and `/api/measurements/history`. API documentation
+is available at `/docs`.
 
-There is no MQTT integration or authentication yet. This prototype runs locally only.
-
-- `app/main.py`: FastAPI application and dashboard route.
-- `app/database.py`: SQLite storage.
-- `app/add_sample.py`: command for adding a simulated measurement.
-- `app/templates/dashboard.html`: HTML template and page styling.
-- `requirements.txt`: application dependencies.
+This procedure starts the web application only. AWS deployment also uses
+Mosquitto and the MQTT subscriber; its Docker Compose configuration refers to
+server-specific paths and is not required for this local test.
