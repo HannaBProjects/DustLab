@@ -6,6 +6,7 @@ from time import monotonic
 
 import paho.mqtt.client as mqtt
 import serial
+from gpiozero import LED, PWMOutputDevice
 
 from read_sensor import read_pm25
 from alert_logic import AlertLogic
@@ -22,6 +23,8 @@ MQTT_SETTINGS_TOPIC = "dustlab/settings/threshold"
 MQTT_USERNAME = "dustlab_pi"
 
 SEND_INTERVAL = 30
+LED_PIN = 18
+BUZZER_PIN = 17
 
 
 def on_connect(client, userdata, flags, reason_code, properties):
@@ -64,21 +67,23 @@ def on_message(client, userdata, message):
         value,
     )
 
-async def buzzer_worker(buzzer, alert_event):
+async def alert_outputs(led, buzzer, alert_event):
     try:
         while True:
-            # Wait until the alert becomes active
             await alert_event.wait()
+            led.on()
 
             while alert_event.is_set():
-                buzzer.on()
+                buzzer.value = 0.5
                 await asyncio.sleep(0.2)
 
                 buzzer.off()
                 await asyncio.sleep(0.8)
 
+            led.off()
     finally:
         buzzer.off()
+        led.off()
 
 async def monitor_sensor_timeout(alert, alert_event):
     while True:
@@ -146,8 +151,14 @@ async def main():
     client.loop_start()
 
     timeout_task = None
+    output_task = None
+    led = None
+    buzzer = None
 
     try:
+        led = LED(LED_PIN)
+        buzzer = PWMOutputDevice(BUZZER_PIN, frequency=500, initial_value=0)
+        output_task = asyncio.create_task(alert_outputs(led, buzzer, alert_event))
 
         timeout_task = asyncio.create_task(
             monitor_sensor_timeout(alert, alert_event)
@@ -175,13 +186,20 @@ async def main():
     except KeyboardInterrupt:
         print("\nStopping sensor program")
     finally:
-        if timeout_task is not None:
-            timeout_task.cancel()
+        for task in (timeout_task, output_task):
+            if task is not None:
+                task.cancel()
+        for task in (timeout_task, output_task):
+            if task is not None:
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
 
-            try:
-                await timeout_task
-            except asyncio.CancelledError:
-                pass
+        if buzzer is not None:
+            buzzer.close()
+        if led is not None:
+            led.close()
 
         client.disconnect()
         client.loop_stop()
