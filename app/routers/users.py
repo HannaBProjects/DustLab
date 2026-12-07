@@ -66,9 +66,11 @@ def login(
     password_hash = PasswordHash.recommended()
 
     if user is None or not password_hash.verify(password, user.password_hash):
-        raise HTTPException(
+        return templates.TemplateResponse(
+            request=request,
+            name="account/login.html",
+            context={"error": "Incorrect username or password.", "username": username},
             status_code=401,
-            detail="Incorrect username or password",
         )
 
     request.session.clear()

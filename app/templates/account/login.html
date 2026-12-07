@@ -6,6 +6,10 @@
 <h1>Sign in</h1>
 <p class="subtitle">Sign in to access DustLab</p>
 
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ error }}</div>
+{% endif %}
+
 <form method="post" action="/users/login">
     <div class="mb-3">
         <label for="username" class="form-label">Username</label>
@@ -14,6 +18,7 @@
             class="form-control"
             id="username"
             name="username"
+            value="{{ username | default('') }}"
             required
         >
     </div>
