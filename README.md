@@ -9,24 +9,31 @@ The system is intended for educational monitoring, not medical diagnosis.
 
 ## Current functionality
 
-- A FastAPI dashboard shows the latest stored PM2.5 measurement, its time,
-  and an air-quality level. History shows up to 100 recent readings.
+- A FastAPI dashboard automatically refreshes the latest stored PM2.5
+  measurement, its time, air-quality level, and the device's alert status.
+  History shows up to 100 recent readings.
 - Users sign in to access the dashboard and measurement endpoints.
 - A Raspberry Pi publishes sensor readings through an authenticated MQTT
   connection using TLS. Eclipse Mosquitto runs on AWS EC2.
 - An MQTT subscriber validates measurements and stores them in SQLite.
 - An authenticated user can save a PM2.5 alert threshold in Settings. The
   threshold is published through MQTT and has been observed on the Pi.
+- The Raspberry Pi checks for sustained readings above the threshold and
+  activates a single-colour LED and passive buzzer after 30 seconds. It sends
+  readings and alert status approximately every five seconds while connected.
 - Docker Compose runs FastAPI, Mosquitto, and the MQTT subscriber on AWS.
   Nginx serves the application over HTTPS, and the active AWS EBS root
   volume is encrypted at rest.
 
 ## Current limitations and next steps
 
-- Reconnect the PMS7003 and recheck the complete sensor-to-dashboard flow
-  after the recent deployment and disk migration.
-- Recheck the physical LED and buzzer together with the dashboard alert after
-  deploying the latest changes. The configured alert delay is 30 seconds.
+- The PMS7003-to-dashboard flow, threshold changes, physical LED and buzzer,
+  and dashboard alert and reset have been observed. Check the pending-alert
+  message and repeat the complete demonstration before submission.
+- The improved sign-in error message has been merged into the repository but
+  still needs to be deployed and checked on AWS.
+- The original Fritzing image and architecture concept image are outdated;
+  the wiring diagram needs updating to match the current assembly.
 - The pre-migration snapshot and original AWS disk are unencrypted and are
   retained for recovery; their protection or removal still needs review.
 - Historical graphs, manual action logging, and Experiment Mode are not
@@ -36,7 +43,8 @@ The system is intended for educational monitoring, not medical diagnosis.
 
 ## Technologies
 
-**Hardware:** Raspberry Pi 5 and PMS7003 particulate sensor.
+**Hardware:** Raspberry Pi 5, PMS7003 particulate sensor, single-colour LED,
+and passive buzzer.
 
 **Software:** Python, FastAPI, SQLite, Eclipse Mosquitto, MQTT, Docker Compose,
 Nginx, HTML, CSS, Bootstrap, and AWS EC2.
@@ -47,7 +55,7 @@ Nginx, HTML, CSS, Bootstrap, and AWS EC2.
 |---|---|
 | [Local setup](RUNNING.md) | Running the web application locally |
 | [System architecture](docs/system-architecture.md) | Architecture, data flow, and security |
-| [Hardware](docs/hardware.md) | Components and proposed wiring |
+| [Hardware](docs/hardware.md) | Components, connections, and wiring diagram status |
 | [Project overview](docs/project-overview.md) | Problem, aims, and proposed scope |
 | [Operating modes](docs/operating-modes.md) | Monitoring Mode and future concepts |
 | [Experiments and analysis](docs/experiments.md) | Original future experiment concept |
