@@ -74,6 +74,16 @@ manual action logging, or Experiment Mode.
 - **Database access:** FastAPI and the MQTT subscriber share the SQLite
   database through the application data directory. The database is not
   exposed as a network database service.
+- **AWS account sign-in:** a time-based one-time password (TOTP) MFA device
+  was registered for the AWS Builder ID used to access the project. This adds
+  a second sign-in factor without storing authentication codes in the project.
+- **Server administration:** the EC2 instance's `launch-wizard-1` security
+  group permits inbound SSH (port 22) from the AWS-managed EC2 Instance Connect
+  prefix list for the Stockholm region (`eu-north-1`), instead of all IPv4
+  addresses. A new browser-based terminal connection was tested successfully
+  after the rule change. HTTPS, HTTP, and MQTT over TLS remain allowed by
+  separate inbound rules. The prefix list restricts network source addresses;
+  access still depends on AWS permissions and server authentication.
 
 ## Security checks and limitations
 

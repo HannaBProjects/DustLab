@@ -1,163 +1,88 @@
+# Operating Modes and Use Cases
 
-# Operating Modes & Use Cases
+DustLab was originally designed with two complementary modes: a monitoring
+mode to measure particles and signal sustained elevated levels, and a
+research mode to investigate how measurements change following user actions.
+Only Monitoring Mode is implemented in the current prototype. Experiment Mode
+is retained below as a possible future development.
 
-## Overview
-
-DustLab helps users monitor indoor air quality and observe changes
-in airborne particle concentrations following individual actions.
-
-The original concept included two operating modes:
-
-1. **Monitoring Mode** — Current Scope
-2. **Experiment Mode** — Future Enhancement
-
-This section describes the original proposal for Experiment Mode.
-These features are outside the scope of the current submission
-and are retained for potential future development.
-
-Following lecturer feedback, only Monitoring Mode will be implemented
-for this submission. The Experiment Mode description is retained below
-to document the original concept.
-
-The current system will use sensors connected to a Raspberry Pi 5.
-Measurements will be transmitted to a cloud-hosted application and
-displayed through a web dashboard.
-
-## 1. Monitoring Mode
+## 1. Monitoring Mode — current prototype
 
 ### Purpose
 
-Monitoring Mode will continuously monitor indoor air quality, alert users to elevated particulate matter concentrations, and help them observe changes following their actions.
+Monitoring Mode lets users view recent PM2.5 measurements and receive local
+and dashboard alerts when readings stay above a configurable threshold.
 
-### Planned Features
+### Functionality
 
-- **Data Collection:** The Raspberry Pi 5 will collect PM1.0, PM2.5, PM10, CO₂, temperature, and humidity measurements from the PMS7003 and SCD41 sensors approximately every 30 seconds.
-- **Data Transmission and Storage:** Measurements will be transmitted to the cloud application using MQTT and stored in a database, even when the dashboard is closed.
-- **Web Dashboard:** Users will be able to view current measurements, historical data, and air quality trends.
-- **Air Quality Alerts:** If PM2.5 remains above a configured threshold for a specified period, a buzzer will sound and a warning will appear on the dashboard in red.
-- **Action Logging:** Users will be able to record actions such as opening a window, turning on an air purifier, closing a door, or taking no action. The system will store the selected action and its timestamp.
+- **Data collection:** A PMS7003 connected to a Raspberry Pi 5 supplies
+  PM2.5 readings. The program sends readings approximately every five seconds
+  while the device and connection are working.
+- **Transmission and storage:** Readings and the device's alert status are
+  published over MQTT. The cloud subscriber validates and stores them in
+  SQLite. Collection does not require the dashboard to remain open.
+- **Dashboard and history:** Signed-in users can view the latest measurement,
+  its time, air-quality category, and device alert status. History shows up
+  to 100 recent readings; it does not display a historical graph.
+- **Configurable alert:** A signed-in user can change the PM2.5 threshold in
+  Settings. The value is stored on the server and sent to the Pi via MQTT.
+- **Local and dashboard warning:** If readings remain above the threshold for
+  30 seconds, the Pi activates a single-colour LED and passive buzzer and
+  reports an active alert. The dashboard can show a pending warning before
+  the alert, the active alert, or an unavailable device status.
 
-### Example Use Case: Responding to an Air Quality Alert
+DustLab currently reads PM2.5 only; it does not collect temperature, humidity,
+CO₂, PM1.0, or PM10 readings. The earlier concept included an SCD41, but it
+is not used by the current DustLab program.
 
-1. DustLab detects persistently elevated PM2.5 levels and activates the buzzer.
-2. The user opens the web dashboard and sees an **Elevated PM2.5** warning, the current concentration, and recent measurements.
-3. The dashboard asks **"What did you do?"** and offers four options:
-   - **Opened the Window**
-   - **Turned On the Air Purifier**
-   - **Closed the Door**
-   - **Nothing**
-4. The user selects the option corresponding to their action. Any physical action is performed manually. DustLab does not control windows, doors, or appliances.
-5. DustLab stores the selected response and its timestamp and displays a marker on the measurement graph.
-6. The user observes subsequent readings before taking another action. Selecting **Nothing** records that no intervention was made.
+### Example use case: responding to an alert
 
-These options are alternatives, not a sequence of actions.
-The intended workflow is to record one action at a time and observe
-subsequent measurements. The application does not automatically
-determine whether that action caused a change in air quality.
-   
-The mockup below illustrates how the DustLab dashboard may display an elevated PM2.5 warning and allow users to record their response.
+1. The user signs in and checks the latest PM2.5 reading on the dashboard.
+2. The reading rises above the threshold set in Settings. The dashboard can
+   show that the alert is awaiting confirmation.
+3. If the reading remains above the threshold for 30 seconds, the LED and
+   buzzer activate and the dashboard displays the active alert.
+4. If the reading falls to the threshold or below, the alert is cleared. The
+   user can also change the threshold in Settings; the Pi applies the updated
+   value and restarts the alert timing when that value changes.
 
-![DustLab Monitoring Mode Alert](images/DustLab%20PM2.5%20Monitoring%20Dashboard.png)
+The user may take a physical action such as opening a window. The application
+does not control the window or record the action. It cannot determine whether
+that action caused any subsequent change in particle levels.
 
-*Figure 1. Proposed Monitoring Mode dashboard showing an elevated PM2.5 alert and user action options.*
-
-### PM2.5 Recovery Comparison — Future Enhancement
-
-The original concept included automatic comparison of the time
-required for PM2.5 concentrations to decrease after different
-interventions, such as opening a window or using an air purifier.
-
-This functionality is outside the current scope. In the Monitoring
-Mode MVP, users will record one action at a time and observe
-subsequent measurements on the historical graph. The application
-will not automatically calculate recovery times or rank interventions.
-
-The mockup below is retained to illustrate the proposed future
-comparison feature.
-
-DustLab will compare how quickly PM2.5 concentrations decrease using different methods, including natural decline, opening a window, and using a HEPA air purifier.
-
-The example below compares the time required to reach a PM2.5 concentration of 15 µg/m³.
-
-![PM2.5 Recovery Comparison](images/PM2.5%20Recovery%20Comparison%20Dashboard.png)
-
-*Figure 2. Original concept for a future PM2.5 recovery comparison feature; not included in the current MVP.*
-
-**Note:** The values are illustrative and do not represent actual measurements.
-
-### Limitations
-
-DustLab measures airborne particulate matter concentrations but cannot identify specific allergens or pollution sources. Changes observed after a user action do not establish a direct cause-and-effect relationship.
-
-Structured comparisons may be supported by Experiment Mode
-in a future version. They are not included in this submission.
-
-
-## 2. Experiment Mode
+## 2. Experiment Mode — future development
 
 ### Purpose
 
-Experiment Mode will allow users to conduct structured experiments to investigate how everyday activities and different interventions affect indoor particulate matter concentrations.
+The original research concept was to let a user investigate how indoor
+particle readings change after activities such as cooking or cleaning, or
+interventions such as opening a window or turning on an air purifier.
 
-Unlike Monitoring Mode, experiments will follow a defined process with baseline measurements, an activity or intervention, and a recovery period.
+Possible future functionality includes:
 
-### Planned Features
+- Manually recording an activity or intervention and its time.
+- Marking baseline, activity, and recovery periods.
+- Showing measurements and action markers on historical graphs.
+- Comparing recorded experiments and summarising observed changes.
 
-- **Experiment Setup:** Users will select an experiment type, such as cleaning, cooking, opening a window, using an air purifier, or observing natural changes without intervention.
-- **Baseline Measurements:** DustLab will record initial air quality conditions for approximately 10–15 minutes before the activity begins.
-- **Activity Tracking:** Users will manually mark when an activity or intervention starts and ends.
-- **Recovery Monitoring:** The system will continue collecting measurements after the activity to observe how particulate concentrations change.
-- **Data Analysis:** DustLab will calculate baseline concentrations, peak PM levels, and changes over time, including recovery time when measurable.
-- **Experiment Comparison:** Users will be able to compare results from different experiments using graphs and summary statistics.
+For example, a future version could allow a user to mark when a window was
+opened and inspect PM2.5 readings before and after that time. A separate
+experiment could use an air purifier. Such comparisons would show observed
+changes, not prove that the action caused them.
 
-### Experiment Workflow
+The original proposal also considered comparing recovery times under different
+conditions. The following mockup illustrates that idea; its values are
+illustrative, and the feature is **not implemented**.
 
-1. The user selects an experiment type and enters any relevant notes.
-2. DustLab records baseline air quality measurements.
-3. The user starts the activity and marks its beginning in the dashboard.
-4. DustLab continuously records sensor measurements during the activity.
-5. The user marks the end of the activity.
-6. The system continues monitoring the recovery period.
-7. The user reviews the graphs and calculated results.
+![Original concept for a PM2.5 recovery comparison](images/PM2.5%20Recovery%20Comparison%20Dashboard.png)
 
-### Example Use Case: Comparing Ventilation Methods
+Experiment setup, action logging, historical graphs, recovery calculations,
+and automated comparisons are not part of the current application. See
+[Experiments and Data Analysis](experiments.md) for the earlier concept.
 
-A user wants to investigate whether opening a window or using an air purifier is associated with a faster reduction in PM2.5 concentration.
+## Limitations
 
-1. The user conducts an experiment using an open window and records the baseline, intervention, and recovery periods.
-2. On another occasion, the user repeats the experiment using an air purifier under reasonably similar conditions.
-3. DustLab stores the measurements from both experiments.
-4. The user compares PM2.5 trends, initial concentrations, and the time taken for concentrations to decrease.
-5. The user may repeat the experiments to identify more consistent patterns.
-
-   The mockup below illustrates how the Experiment Mode dashboard may allow users to select an experiment type, review current PM values, and start a structured experiment.
-
-![DustLab Experiment Mode Dashboard](images/DustLab%20Experiment%20Dashboard1.png)
-
-*Figure 3. Proposed Experiment Mode dashboard showing experiment selection and PM readings.*
-
-The mockup below shows an experiment in progress. DustLab continuously records PM2.5 measurements while the user tracks the experiment phases and marks the end of the cleaning activity.
-
-![DustLab Experiment in Progress](images/DustLab%20Experiment%20Dashboard2.png)
-
-*Figure 4. Proposed Experiment Mode dashboard showing experiment phases and real-time PM2.5 measurements.*
-
-### Experiment Results and Comparison
-
-DustLab will allow users to compare PM2.5 levels after different cleaning methods, including vacuuming, wet mopping, dusting, and no intervention. The graphs will show how particle concentrations change over time and how quickly they decrease.
-
-![Cleaning Methods Comparison](images/Air%20Quality%20Cleaning%20Comparison%20Dashboard.png)
-
-*Figure 5. Proposed dashboard for comparing PM2.5 levels across different cleaning methods.*
-
-**Note:** All values and results shown are illustrative and do not represent actual measurements.
-
-
-### Limitations
-
-Experiment results may be influenced by outdoor air quality, ventilation conditions, room activities, and other uncontrolled factors.
-
-DustLab will support comparisons of observed measurements but will not establish that a particular intervention directly caused an improvement in air quality.
-
-Detailed experiment methodology and analysis metrics are described in [Experiments & Data Analysis](experiments.md).
-
+The sensor measures airborne particles; it cannot identify particular
+allergens or pollution sources. Ventilation, outdoor air, humidity, sensor
+position, and other uncontrolled factors may affect readings. DustLab is an
+educational monitoring prototype, not a medical device.
