@@ -30,13 +30,6 @@ The system is intended for educational monitoring, not medical diagnosis.
 
 ## Current limitations and next steps
 
-- The PMS7003-to-dashboard flow, threshold changes, physical LED and buzzer,
-  and dashboard pending alert, active alert, and reset have been observed.
-  Repeat the complete demonstration before submission.
-- Check the improved sign-in error message on AWS after deployment.
-- The updated wiring diagram uses substitute Fritzing parts; the physical
-  sensor and adapter pinout should be checked against their markings. The
-  original Fritzing and architecture images are retained as concepts.
 - Historical graphs, manual action logging, and Experiment Mode are not
   implemented in the current Monitoring Mode prototype.
 - The sensor measures airborne particles; it cannot identify particular
