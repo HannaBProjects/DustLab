@@ -12,6 +12,9 @@ The system is intended for educational monitoring, not medical diagnosis.
 - A FastAPI dashboard automatically refreshes the latest stored PM2.5
   measurement, its time, air-quality level, and the device's alert status.
   History shows up to 100 recent readings.
+- The PM2.5 categories are based on the [European Air Quality Index](https://airindex.eea.europa.eu/AQI/).
+  They are outdoor air quality categories used here for guidance when viewing
+  indoor sensor readings.
 - Users sign in to access the dashboard and measurement endpoints.
 - A Raspberry Pi publishes sensor readings through an authenticated MQTT
   connection using TLS. Eclipse Mosquitto runs on AWS EC2.
@@ -28,15 +31,12 @@ The system is intended for educational monitoring, not medical diagnosis.
 ## Current limitations and next steps
 
 - The PMS7003-to-dashboard flow, threshold changes, physical LED and buzzer,
-  and dashboard alert and reset have been observed. Check the pending-alert
-  message and repeat the complete demonstration before submission.
-- The improved sign-in error message has been merged into the repository but
-  still needs to be deployed and checked on AWS.
+  and dashboard pending alert, active alert, and reset have been observed.
+  Repeat the complete demonstration before submission.
+- Check the improved sign-in error message on AWS after deployment.
 - The updated wiring diagram uses substitute Fritzing parts; the physical
   sensor and adapter pinout should be checked against their markings. The
   original Fritzing and architecture images are retained as concepts.
-- The pre-migration snapshot and original AWS disk are unencrypted and are
-  retained for recovery; their protection or removal still needs review.
 - Historical graphs, manual action logging, and Experiment Mode are not
   implemented in the current Monitoring Mode prototype.
 - The sensor measures airborne particles; it cannot identify particular
@@ -60,6 +60,7 @@ Nginx, HTML, CSS, Bootstrap, and AWS EC2.
 | [Project overview](docs/project-overview.md) | Problem, aims, and proposed scope |
 | [Operating modes](docs/operating-modes.md) | Monitoring Mode and future concepts |
 | [Experiments and analysis](docs/experiments.md) | Original future experiment concept |
+| [AI chat log](AI_Chat_Log.md) | Summary of generative AI use in the project |
 
 Some design documents describe proposed features and hardware, rather than
 the implementation currently available. Experiment Mode is deferred.
