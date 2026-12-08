@@ -21,8 +21,7 @@ The LED and buzzer have been observed working with the prototype.
 ## Connections
 
 The PMS7003 was added to the existing group-project assembly. The DustLab
-connection plan uses the following **physical header pins**; check the actual
-cable and adapter markings before changing or reproducing the wiring.
+connections use the following **physical header pins**.
 
 | PMS7003 connection | Raspberry Pi 5 |
 |---|---|
@@ -58,9 +57,8 @@ Fritzing did not have the exact components used in the prototype. The diagram
 therefore uses a Raspberry Pi 4B to represent the Raspberry Pi 5's 40-pin
 header, and a PMS5003 part to represent the PMS7003. The diagram's Raspberry Pi
 pin assignments were compared with the DustLab code and the recorded LED and
-buzzer wiring. The PMS5003 symbol is illustrative: its connector must not be
-assumed to match a physical PMS7003 or adapter. Check the actual sensor's
-markings and pinout when wiring the device.
+buzzer wiring. The PMS5003 symbol is illustrative; it represents the PMS7003
+used in the prototype.
 
 ### Initial concept — not the current implementation
 
@@ -77,4 +75,3 @@ development.
 
 - Power off and disconnect the Raspberry Pi before changing connections.
 - Raspberry Pi GPIO pins use 3.3 V logic and must not receive 5 V signals.
-- Confirm the PMS7003 adapter's pinout and the circuit connections before use.

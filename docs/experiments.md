@@ -10,16 +10,15 @@ deferred and is outside the scope of the current submission.
 The workflows and automated calculations described below are
 proposed future features, not functionality of the Monitoring Mode MVP.
 
-The current implementation will allow users to record one action
-at a time and observe measurements on historical graphs. It will
-not manage experiment stages, calculate recovery times, or
-automatically compare interventions.
+The current implementation does not support action logging, historical
+graphs, experiment stages, recovery-time calculations, or automatic
+comparisons of interventions.
 
 ## Experiment Methodology
 
 The proposed Experiment Mode would use a consistent procedure to investigate changes in indoor particulate matter concentrations.
 
-Each experiment will include three stages:Each experiment in the proposed future mode would include three stages:
+Each experiment in the proposed future mode would include three stages:
 
 1. **Baseline:** Record initial air quality measurements for approximately 10–15 minutes.
 2. **Activity:** Record measurements while the user performs an activity, such as vacuuming, wet mopping, or opening a window.

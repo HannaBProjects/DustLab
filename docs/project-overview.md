@@ -78,10 +78,10 @@ The current prototype is intended to:
    encryption of the active AWS storage volume.
 6. Document the architecture, hardware, testing, and known limitations.
 
-Evaluation should include the complete sensor-to-dashboard flow, threshold
-changes, alert activation and reset, and access to protected pages and data.
-Measurements stored by the server receive a server-side timestamp. Any
-simulated readings used in testing should be clearly identified.
+The sensor-to-dashboard flow, threshold changes, alert activation and reset,
+and access restrictions on tested pages and data endpoints were checked.
+Measurements stored by the server receive a server-side timestamp. Simulated
+readings can be identified by their source.
 
 ## Future research mode
 
