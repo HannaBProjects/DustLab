@@ -91,19 +91,3 @@ manual action logging, or Experiment Mode.
   and monitor are not available.
   The current SSH configuration has not been independently checked as part
   of this documentation update; the password and private key are not included.
-
-## Security checks and limitations
-
-- The pre-migration EBS snapshot and original root volume were retained for
-  recovery and are **not encrypted**. Keep access restricted; after recovery
-  and backup needs have been reviewed, decide how to protect or remove them.
-  Encryption of the new root volume does not retroactively encrypt old copies.
-- Additional exports or backups need their own encryption and access controls.
-- Verify access to all relevant endpoints and review server, device, file,
-  AWS account and SSH permissions before submission. The data-at-rest check
-  above applies to the AWS volume, not automatically to the Raspberry Pi.
-- Sensor readings, threshold changes, physical LED and buzzer activation,
-  and the dashboard's active alert and reset have been observed. The updated
-  pending-alert message and the next AWS deployment should be checked again
-  before the final demonstration.
-
