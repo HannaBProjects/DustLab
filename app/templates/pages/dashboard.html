@@ -8,10 +8,11 @@
         <h1>DustLab</h1>
         <p class="subtitle">Indoor air quality · Monitoring Mode</p>
     </header>
+    <div class="dashboard-grid">
+    <div class="dashboard-reading-column">
     <div id="alert-status" class="alert alert-secondary" role="status" aria-live="polite">
         Waiting for device alert status.
     </div>
-    <div class="dashboard-grid">
     {% set pm25 = measurement.pm25 if measurement else 0 %}
     {% if pm25 <= 5 %}{% set status, color = 'Good', '#2fa878' %}
     {% elif pm25 <= 15 %}{% set status, color = 'Fair', '#9aad24' %}
@@ -24,19 +25,21 @@
             <h2>PM2.5</h2>
             <p class="value"><span id="pm25-value">{{ measurement.pm25 if measurement else '' }}</span> <span class="unit">µg/m³</span></p>
             <p class="status"><span id="pm25-dot" class="dot" style="--color: {{ color }}" aria-hidden="true"></span><span id="pm25-level">{{ status }}</span></p>
-            <p>Measured at (UTC): <time id="measured-at">{{ measurement.measured_at if measurement else '' }}</time></p>
+            <p class="measurement-time">Measured: <time id="measured-at" datetime="{{ measurement.measured_at.isoformat() ~ 'Z' if measurement else '' }}">{{ measurement.measured_at.strftime('%d %b %Y, %H:%M UTC') if measurement else '' }}</time><br><span id="measurement-age"></span></p>
         </article>
     </section>
     <p id="no-readings" class="notice" {% if measurement %}hidden{% endif %}>No measurements available.</p>
+    </div>
     <section class="levels" aria-labelledby="levels-heading">
         <div class="level-list">
-            <h2 id="levels-heading">PM2.5 levels</h2>
+            <h2 id="levels-heading">PM2.5 levels based on the <a href="https://airindex.eea.europa.eu/AQI/">European Air Quality Index</a></h2>
             <div class="level"><span class="dot" style="--color: #2fa878" aria-hidden="true"></span><span class="level-label">Good</span><span class="level-range">0–5 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #9aad24" aria-hidden="true"></span><span class="level-label">Fair</span><span class="level-range">&gt;5–15 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #e6a825" aria-hidden="true"></span><span class="level-label">Moderate</span><span class="level-range">&gt;15–50 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #e76f51" aria-hidden="true"></span><span class="level-label">Poor</span><span class="level-range">&gt;50–90 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #a653c1" aria-hidden="true"></span><span class="level-label">Very poor</span><span class="level-range">&gt;90–140 µg/m³</span></div>
             <div class="level"><span class="dot" style="--color: #99384b" aria-hidden="true"></span><span class="level-label">Extremely poor</span><span class="level-range">&gt;140 µg/m³</span></div>
+            <p class="levels-note">For guidance only; based on outdoor air quality categories.</p>
         </div>
     </section>
         </div>

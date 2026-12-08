@@ -1,64 +1,80 @@
-
 # Hardware
 
-## Hardware Overview
+## Current prototype
 
-DustLab uses a Raspberry Pi 5 and environmental sensors to collect real-time indoor air quality measurements.
+DustLab uses a Raspberry Pi 5 and a Plantower PMS7003 sensor to monitor PM2.5.
+A single-colour LED and a passive buzzer provide local alerts. The Raspberry
+Pi, LED, and buzzer are shared with the separate group project; its other
+connected sensors are not read by DustLab's current program.
 
-The hardware is designed to monitor airborne particulate matter, CO₂ concentration, temperature, and humidity.
+| Component | Purpose | Connection |
+|---|---|---|
+| Raspberry Pi 5 | Reads the sensor, runs alert logic, and sends MQTT messages | UART, GPIO, network |
+| PMS7003 | Measures airborne particles; DustLab uses its PM2.5 reading | UART |
+| Single-colour LED | Visual alert | BCM GPIO18, physical pin 12 |
+| Passive buzzer | Audible alert | BCM GPIO17, physical pin 11 |
 
-## Hardware Components
+The device program uses a 30-second delay above the configured PM2.5 threshold.
+During an active alert, the LED is on and the buzzer sounds intermittently.
+The LED and buzzer have been observed working with the prototype.
 
-| Component | Purpose | Interface | Status |
-|---|---|---|---|
-| Raspberry Pi 5 | Main processing unit | GPIO | Available |
-| Adafruit SCD41 | CO₂, temperature, humidity | I²C | Available |
-| Plantower PMS7003 | PM1.0, PM2.5, PM10 | UART | Planned |
-| RGB LED | Visual air quality indication | GPIO | Optional |
-| Buzzer | Audible notifications | GPIO | Available |
+## Connections
 
-## Sensor Connections
+The PMS7003 was added to the existing group-project assembly. The DustLab
+connection plan uses the following **physical header pins**; check the actual
+cable and adapter markings before changing or reproducing the wiring.
 
-### SCD41 — CO₂, Temperature and Humidity
-
-The SCD41 communicates with the Raspberry Pi using the I²C protocol.
-
-| SCD41 | Raspberry Pi 5 |
+| PMS7003 connection | Raspberry Pi 5 |
 |---|---|
-| VIN | Pin 1 — 3.3V |
-| GND | Pin 6 — GND |
-| SDA | Pin 3 — GPIO2 |
-| SCL | Pin 5 — GPIO3 |
-| 3Vo | Not connected |
-
-### PMS7003 — Particulate Matter Sensor
-
-The PMS7003 uses UART communication to transmit particulate matter measurements.
-
-Planned connections using a compatible adapter:
-
-| PMS7003 | Raspberry Pi 5 |
-|---|---|
-| VCC | Pin 4 — 5V |
+| VCC | Pin 4 — 5 V |
 | GND | Pin 9 — GND |
 | TX | Pin 10 — GPIO15 (RX) |
-| RX | Pin 8 — GPIO14 (TX) |
+| RX, if connected | Pin 8 — GPIO14 (TX) |
 
-The final wiring will be verified against the purchased sensor and adapter documentation before physical connection.
+DustLab's current code reads data from the sensor; it does not send sensor
+control commands. The measured PM2.5 readings were observed on the dashboard.
 
-## Wiring Diagram
+The LED and buzzer remain wired as in the group-project assembly:
 
-The wiring diagram is being developed using Fritzing.
+| Output | Raspberry Pi connection | Circuit recorded in group project |
+|---|---|---|
+| LED | GPIO18, physical pin 12 | 220 Ω series resistor; GND on physical pin 14 |
+| Passive buzzer | GPIO17, physical pin 11 | Two 220 Ω resistors in series; shared GND on physical pin 14 |
 
-A Raspberry Pi 4B model is temporarily used to represent the Raspberry Pi 5 because the required 40-pin GPIO connections are compatible.
+The two projects share these outputs. Stop one project's device program before
+starting the other so they do not attempt to control the same GPIO pins.
 
-![DustLab Hardware Wiring](images/DustLab_Wiring_bb.png)
+## Wiring diagram
 
-*Figure 1. Proposed wiring diagram for DustLab.*
+### DustLab wiring diagram
 
-## Hardware Safety
+The diagram shows the DustLab connections, including the sensor, LED, and
+buzzer. The [Fritzing source](DustLab_Wiring_Current.fzz) can be opened and
+edited in Fritzing.
 
-- Raspberry Pi GPIO pins use 3.3V logic.
-- Sensor power requirements must be verified.
-- GPIO pins must not receive 5V signals.
-- All physical connections must be checked before powering the system.
+![DustLab wiring diagram](images/DustLab_Wiring_Current.png)
+
+Fritzing did not have the exact components used in the prototype. The diagram
+therefore uses a Raspberry Pi 4B to represent the Raspberry Pi 5's 40-pin
+header, and a PMS5003 part to represent the PMS7003. The diagram's Raspberry Pi
+pin assignments were compared with the DustLab code and the recorded LED and
+buzzer wiring. The PMS5003 symbol is illustrative: its connector must not be
+assumed to match a physical PMS7003 or adapter. Check the actual sensor's
+markings and pinout when wiring the device.
+
+### Initial concept — not the current implementation
+
+The [original Fritzing file](DustLab_Wiring.fzz) and image below show an
+earlier proposed DustLab assembly. The initial concept included an SCD41 for
+temperature, humidity, and CO₂. During development, the project was narrowed
+to its main purpose: monitoring PM2.5 using the PMS7003. DustLab does not read
+the SCD41 in its current implementation; it could be considered for future
+development.
+
+![Earlier proposed DustLab wiring](images/DustLab_Wiring_bb.png)
+
+## Hardware safety
+
+- Power off and disconnect the Raspberry Pi before changing connections.
+- Raspberry Pi GPIO pins use 3.3 V logic and must not receive 5 V signals.
+- Confirm the PMS7003 adapter's pinout and the circuit connections before use.

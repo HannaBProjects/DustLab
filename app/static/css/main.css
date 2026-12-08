@@ -69,6 +69,15 @@
     margin-top: 0;
 }
 
+.levels-note, #measurement-age {
+    color: #526675;
+    font-size: 0.875rem;
+}
+
+.levels-note {
+    margin: 12px 0;
+}
+
 @media (max-width: 700px) {
     .app-layout {
         flex-direction: column;

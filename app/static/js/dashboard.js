@@ -1,6 +1,20 @@
 const alertStatus = document.getElementById("alert-status");
 const reading = document.getElementById("latest-reading");
 const noReadings = document.getElementById("no-readings");
+const measuredAt = document.getElementById("measured-at");
+const measurementAge = document.getElementById("measurement-age");
+let lastMeasurementTime = null;
+
+function updateMeasurementAge() {
+    if (!lastMeasurementTime) return;
+    const seconds = Math.max(0, Math.floor((Date.now() - lastMeasurementTime.getTime()) / 1000));
+    if (seconds < 60) {
+        measurementAge.textContent = `Updated ${seconds} ${seconds === 1 ? "second" : "seconds"} ago`;
+    } else {
+        const minutes = Math.floor(seconds / 60);
+        measurementAge.textContent = `Updated ${minutes} ${minutes === 1 ? "minute" : "minutes"} ago`;
+    }
+}
 
 function displayAlert(message, style) {
     alertStatus.className = `alert alert-${style}`;
@@ -10,7 +24,11 @@ function displayAlert(message, style) {
 function displayMeasurement(measurement) {
     reading.classList.toggle("d-none", !measurement);
     noReadings.hidden = Boolean(measurement);
-    if (!measurement) return;
+    if (!measurement) {
+        lastMeasurementTime = null;
+        measurementAge.textContent = "";
+        return;
+    }
 
     const levels = [
         [5, "Good", "#2fa878"],
@@ -24,9 +42,16 @@ function displayMeasurement(measurement) {
     document.getElementById("pm25-value").textContent = measurement.pm25;
     document.getElementById("pm25-level").textContent = label;
     document.getElementById("pm25-dot").style.setProperty("--color", color);
-    const time = document.getElementById("measured-at");
-    time.dateTime = measurement.measured_at;
-    time.textContent = measurement.measured_at.replace("T", " ").replace(/Z$|\+00:00$/, "");
+    const timestamp = measurement.measured_at;
+    const utcTimestamp = /(?:Z|[+-]\d\d:\d\d)$/i.test(timestamp) ? timestamp : `${timestamp}Z`;
+    const parsedTime = new Date(utcTimestamp);
+    lastMeasurementTime = Number.isNaN(parsedTime.getTime()) ? null : parsedTime;
+    measuredAt.dateTime = utcTimestamp;
+    measuredAt.textContent = lastMeasurementTime
+        ? `${new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(parsedTime)} UTC`
+        : "Unavailable";
+    measurementAge.textContent = "";
+    updateMeasurementAge();
 }
 
 async function refreshDashboard() {
@@ -57,3 +82,4 @@ async function refreshDashboard() {
 }
 
 refreshDashboard();
+setInterval(updateMeasurementAge, 1000);
