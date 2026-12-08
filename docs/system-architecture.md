@@ -84,6 +84,13 @@ manual action logging, or Experiment Mode.
   after the rule change. HTTPS, HTTP, and MQTT over TLS remain allowed by
   separate inbound rules. The prefix list restricts network source addresses;
   access still depends on AWS permissions and server authentication.
+- **Raspberry Pi access:** according to the device owner, SSH key-based access
+  was configured when setting up the shared Raspberry Pi for the group project.
+  Device account settings are shared between projects when the same account is
+  used. Password sign-in was retained as a fallback because a separate keyboard
+  and monitor are not available.
+  The current SSH configuration has not been independently checked as part
+  of this documentation update; the password and private key are not included.
 
 ## Security checks and limitations
 

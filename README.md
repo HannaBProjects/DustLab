@@ -32,8 +32,9 @@ The system is intended for educational monitoring, not medical diagnosis.
   message and repeat the complete demonstration before submission.
 - The improved sign-in error message has been merged into the repository but
   still needs to be deployed and checked on AWS.
-- The original Fritzing image and architecture concept image are outdated;
-  the wiring diagram needs updating to match the current assembly.
+- The updated wiring diagram uses substitute Fritzing parts; the physical
+  sensor and adapter pinout should be checked against their markings. The
+  original Fritzing and architecture images are retained as concepts.
 - The pre-migration snapshot and original AWS disk are unencrypted and are
   retained for recovery; their protection or removal still needs review.
 - Historical graphs, manual action logging, and Experiment Mode are not

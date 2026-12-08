@@ -46,17 +46,32 @@ starting the other so they do not attempt to control the same GPIO pins.
 
 ## Wiring diagram
 
-The existing [Fritzing source](DustLab_Wiring.fzz) and image below describe an
-earlier proposed DustLab assembly, **not the current combined wiring**. In
-particular, the image does not show the current single-colour LED and the
-group-project output circuit. The Fritzing diagram still needs to be updated
-and checked against the actual assembly before it is used as the final wiring
-diagram.
+### DustLab wiring diagram
+
+The diagram shows the DustLab connections, including the sensor, LED, and
+buzzer. The [Fritzing source](DustLab_Wiring_Current.fzz) can be opened and
+edited in Fritzing.
+
+![DustLab wiring diagram](images/DustLab_Wiring_Current.png)
+
+Fritzing did not have the exact components used in the prototype. The diagram
+therefore uses a Raspberry Pi 4B to represent the Raspberry Pi 5's 40-pin
+header, and a PMS5003 part to represent the PMS7003. The diagram's Raspberry Pi
+pin assignments were compared with the DustLab code and the recorded LED and
+buzzer wiring. The PMS5003 symbol is illustrative: its connector must not be
+assumed to match a physical PMS7003 or adapter. Check the actual sensor's
+markings and pinout when wiring the device.
+
+### Initial concept — not the current implementation
+
+The [original Fritzing file](DustLab_Wiring.fzz) and image below show an
+earlier proposed DustLab assembly. The initial concept included an SCD41 for
+temperature, humidity, and CO₂. During development, the project was narrowed
+to its main purpose: monitoring PM2.5 using the PMS7003. DustLab does not read
+the SCD41 in its current implementation; it could be considered for future
+development.
 
 ![Earlier proposed DustLab wiring](images/DustLab_Wiring_bb.png)
-
-The drawing uses a Raspberry Pi 4B representation for the 40-pin header; the
-physical device used in the prototype is a Raspberry Pi 5.
 
 ## Hardware safety
 
